@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist Hồ Sơ Thanh Toán – CTUMP</title>
+<style>
+:root {
+  --primary:#1a5276; --primary-light:#2e86c1; --accent:#e74c3c;
+  --green:#1e8449; --yellow:#f39c12; --bg:#f4f6f8; --card:#fff;
+  --border:#dce1e7; --text:#2c3e50; --sub:#566573; --tag-bg:#eaf2fb;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--primary) 0%,#154360 100%);color:white;padding:14px 20px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+.header h1{font-size:1.1rem;font-weight:700;}
+.header p{font-size:.78rem;opacity:.75;margin-top:2px;}
+.global-progress{height:4px;background:rgba(255,255,255,.25);margin-top:10px;border-radius:2px;overflow:hidden;}
+.global-progress-fill{height:100%;background:#2ecc71;transition:width .3s;}
+
+
+
+/* CONTROLS */
+.controls{background:white;padding:10px 20px;border-bottom:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:72px;z-index:99;}
+.search-wrap{position:relative;flex:1;min-width:180px;}
+.search-wrap input{width:100%;padding:7px 10px 7px 32px;border:1px solid var(--border);border-radius:6px;font-size:.88rem;outline:none;}
+.search-wrap input:focus{border-color:var(--primary-light);}
+.search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#999;font-size:.9rem;}
+select{padding:7px 8px;border:1px solid var(--border);border-radius:6px;font-size:.83rem;outline:none;background:white;cursor:pointer;}
+.btn{padding:6px 12px;border:none;border-radius:6px;font-size:.8rem;cursor:pointer;font-weight:600;}
+.btn-outline{background:white;border:1px solid var(--border);color:var(--text);}
+.btn-outline:hover{background:#f0f3f5;}
+.btn-danger{background:#fadbd8;color:#a93226;border:1px solid #f1948a;}
+.btn-danger:hover{background:#f1948a;color:white;}
+.btn-print{background:var(--tag-bg);color:var(--primary);border:1px solid #a9cce3;}
+
+/* MAIN */
+.main{padding:16px 20px;max-width:960px;margin:0 auto;}
+
+/* CAT CARD */
+.cat-card{background:white;border-radius:10px;border:1px solid var(--border);margin-bottom:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.cat-header{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;user-select:none;background:#f7f9fb;border-bottom:1px solid transparent;transition:background .15s;}
+.cat-header:hover{background:#edf2f7;}
+.cat-header.open{border-bottom-color:var(--border);background:#eaf2fb;}
+.cat-num{background:var(--primary);color:white;border-radius:4px;font-size:.73rem;font-weight:700;padding:2px 6px;white-space:nowrap;}
+.cat-title{flex:1;font-weight:600;font-size:.92rem;}
+.cat-stat{font-size:.75rem;color:var(--sub);white-space:nowrap;background:#f0f3f5;padding:2px 8px;border-radius:10px;}
+.cat-stat.done{background:#eafaf1;color:var(--green);}
+.progress-mini{height:4px;background:#e8ecf0;border-radius:2px;width:60px;overflow:hidden;flex-shrink:0;}
+.progress-fill{height:100%;background:var(--green);border-radius:2px;transition:width .3s;}
+.chevron{font-size:.78rem;color:var(--sub);transition:transform .2s;flex-shrink:0;}
+.chevron.open{transform:rotate(90deg);}
+
+/* BODY */
+.cat-body{display:none;padding:0 14px 12px;}
+.cat-body.open{display:block;}
+
+/* SUB */
+.sub-group{margin-top:12px;}
+.sub-header{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.sub-title-text{font-size:.82rem;font-weight:700;color:var(--primary-light);padding:4px 8px;background:var(--tag-bg);border-radius:5px;border-left:3px solid var(--primary-light);flex:1;}
+.sub-stat{font-size:.72rem;color:var(--sub);white-space:nowrap;}
+.sub-prog{width:40px;}
+.sub-actions{display:flex;gap:5px;margin-bottom:5px;}
+.btn-sm{font-size:.71rem;padding:3px 8px;border-radius:4px;cursor:pointer;border:1px solid var(--border);background:white;color:var(--sub);}
+.btn-sm:hover{background:#edf2f7;}
+.btn-sm.all-check{border-color:#a9dfbf;color:var(--green);}
+.btn-sm.all-check:hover{background:#eafaf1;}
+.btn-sm.all-uncheck:hover{background:#fdf2f2;}
+
+/* DOC ITEM */
+.doc-item{display:flex;align-items:flex-start;gap:9px;padding:6px 8px;border-radius:6px;cursor:pointer;transition:background .12s;margin-bottom:2px;}
+.doc-item:hover{background:#f0f4f8;}
+.doc-item.checked{background:#eafaf1;}
+.doc-item.checked .doc-label{text-decoration:line-through;color:#7f8c8d;}
+.checkbox{width:17px;height:17px;border:2px solid #bdc3c7;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:.15s;background:white;}
+.doc-item.checked .checkbox{background:var(--green);border-color:var(--green);color:white;}
+.checkmark{font-size:.68rem;font-weight:900;}
+.doc-label{font-size:.86rem;line-height:1.45;flex:1;}
+.doc-tag{font-size:.67rem;padding:1px 6px;border-radius:10px;background:#fef9e7;color:#d4a017;border:1px solid #f0e68c;white-space:nowrap;flex-shrink:0;}
+.note-btn{font-size:.72rem;color:var(--primary-light);cursor:pointer;padding:2px 5px;border-radius:4px;border:1px solid #a9cce3;background:white;flex-shrink:0;}
+.note-btn:hover{background:var(--tag-bg);}
+
+/* NOTE BOX */
+.note-box{display:none;margin:2px 0 4px 26px;}
+.note-box.open{display:block;}
+.note-box textarea{width:100%;padding:5px 8px;border:1px solid #d5e8d4;border-radius:5px;font-size:.79rem;resize:vertical;min-height:44px;font-family:inherit;background:#f9fbe7;outline:none;color:var(--text);}
+
+/* DOUBLE CHECK */
+.double-check{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;background:#fef9e7;border:1px solid #f0e68c;margin-bottom:3px;cursor:pointer;}
+.double-check:hover{background:#fef3cd;}
+.double-check.checked{background:#eafaf1;border-color:#a9dfbf;}
+.double-check.checked .doc-label{text-decoration:none;color:var(--text);}
+.dc-icon{font-size:.9rem;flex-shrink:0;}
+
+/* STATIC NOTE */
+.static-note{margin:4px 0 8px;padding:7px 10px;border-radius:6px;background:#fef9e7;border:1px solid #f39c12;border-left:4px solid #f39c12;font-size:.8rem;color:#7d6608;line-height:1.5;}
+
+/* FILE LINKS */
+.link-panel{margin-top:6px;border:1px solid #d6eaf8;border-radius:7px;overflow:hidden;}
+.link-panel-header{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#eaf2fb;cursor:pointer;user-select:none;font-size:.8rem;font-weight:600;color:var(--primary);}
+.link-panel-header:hover{background:#d6eaf8;}
+.link-panel-body{display:none;padding:8px 10px;background:#f8fbfe;}
+.link-panel-body.open{display:block;}
+.link-list{margin-bottom:6px;}
+.link-item{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:5px;margin-bottom:3px;background:white;border:1px solid #d6eaf8;}
+.link-item-name{flex:1;font-size:.82rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.btn-open{font-size:.72rem;padding:2px 8px;border-radius:4px;background:var(--primary);color:white;border:none;cursor:pointer;white-space:nowrap;flex-shrink:0;text-decoration:none;display:inline-block;line-height:1.6;}
+.btn-open:hover{background:var(--primary-light);}
+.link-add-row{display:flex;gap:5px;flex-wrap:wrap;}
+.link-add-row input{flex:1;min-width:80px;padding:4px 7px;border:1px solid var(--border);border-radius:5px;font-size:.78rem;outline:none;font-family:inherit;}
+.link-add-row input:focus{border-color:var(--primary-light);}
+.btn-link-add{padding:4px 9px;border:none;border-radius:5px;background:#2e86c1;color:white;font-size:.75rem;font-weight:700;cursor:pointer;flex-shrink:0;}
+.btn-link-add:hover{background:var(--primary);}
+.link-chevron{font-size:.65rem;transition:transform .2s;margin-left:auto;}
+.link-chevron.open{transform:rotate(90deg);}
+
+/* ADD ITEM */
+.add-item-row{display:flex;gap:6px;align-items:center;margin-top:8px;padding:6px 8px;border-radius:6px;background:#f0f4f8;border:1px dashed #bdc3c7;}
+.add-item-row input{flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:5px;font-size:.84rem;outline:none;font-family:inherit;background:white;}
+.add-item-row input:focus{border-color:var(--primary-light);}
+.btn-add{padding:4px 10px;border:none;border-radius:5px;background:var(--primary);color:white;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.btn-add:hover{background:var(--primary-light);}
+.btn-del{background:none;border:none;color:#e74c3c;cursor:pointer;font-size:.9rem;padding:2px 5px;flex-shrink:0;opacity:.5;line-height:1;}
+.btn-del:hover{opacity:1;}
+.doc-item.custom{border-left:3px solid #a9cce3;}
+
+/* EMPTY */
+.empty{text-align:center;color:var(--sub);padding:44px 20px;font-size:.93rem;}
+
+@media print{
+  .controls,.summary-strip,.note-btn,.sub-actions,select,.btn{display:none!important;}
+  .cat-body{display:block!important;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📋 Checklist Hồ Sơ Thanh Toán – CTUMP</h1>
+  <p>Phụ lục đính kèm CTNB 2023 · Khoa YHCT · Phòng Tài chính – Kế toán</p>
+  <div class="global-progress"><div class="global-progress-fill" id="global-bar" style="width:0%"></div></div>
+</div>
+
+
+
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Tìm nghiệp vụ hoặc giấy tờ..." oninput="filterContent()"/>
+  </div>
+  <select id="filterStatus" onchange="filterContent()">
+    <option value="all">Tất cả</option>
+    <option value="incomplete">Chưa đủ hồ sơ</option>
+    <option value="complete">Đã đủ hồ sơ</option>
+    <option value="partial">Đang làm dở</option>
+  </select>
+  <button class="btn btn-outline" onclick="expandAll()">Mở tất cả ▾</button>
+  <button class="btn btn-outline" onclick="collapseAll()">Thu tất cả ▴</button>
+  <button class="btn btn-print" onclick="window.print()">🖨️ In</button>
+  <button class="btn btn-danger" onclick="resetAll()">⟳ Reset</button>
+</div>
+
+<div class="main">
+  <div id="app"></div>
+  <div class="empty" id="emptyMsg" style="display:none">Không tìm thấy nghiệp vụ phù hợp.</div>
+</div>
+
+<script>
+const DOUBLE_CHECK_LABEL = "✅ Kiểm tra: Số tiền khớp giữa các bảng kê (C01, C02/C12, bảng ký nhận)";
+const DC_KEY_SUFFIX = "__dc";
+
+const DATA = [
+  {id:"1",label:"1. Công tác phí trong nước",subs:[
+    {id:"1.1",label:"1.1 Thanh toán công tác phí cho tài xế",docs:["Lệnh điều xe","Công lệnh (có đóng dấu xác nhận nơi đi/nơi đến)","Biên lai rửa xe, vé tàu xe","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chứng từ (C12-HD)"]},
+    {id:"1.2",label:"1.2 Thanh toán công tác phí cho cán bộ",docs:["Quyết định cử đi công tác","Công lệnh","Vé xe, hóa đơn phí hội nghị, hóa đơn vé máy bay hạng phổ thông, phiếu hành trình 2 lượt máy bay","Thư mời (đối với cán bộ đi dự hội nghị)","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chứng từ (C12-HD)"]}
+  ]},
+  {id:"2a",label:"2. Công tác phí nước ngoài",subs:[
+    {id:"2a.0",label:"Công tác phí nước ngoài",
+     docs:["Quyết định cử đi công tác","Giấy mời đích danh","Vé xe, hóa đơn phí hội nghị, hóa đơn vé máy bay, phiếu hành trình 2 lượt máy bay","Giấy đề nghị thanh toán (C01-HD)","Bảng kê chứng từ (C12-HD)"],
+     staticNote:"⚠️ Lưu ý khoán nội ô (nếu ghi địa điểm Hà Nội): tối đa 7 ngày — 200.000đ/ngày (2 ngày đầu & cuối), 100.000đ/ngày (các ngày khác). Tổng tối đa: 900.000đ."}
+  ]},
+  {id:"2b",label:"2. Xây dựng CT khung/môn học, biên soạn & nghiệm thu giáo trình – Hệ Đại học",subs:[
+    {id:"2b.1",label:"2.1 Kinh phí xây dựng chương trình khung",docs:["Quyết định thành lập hội đồng thẩm định","Biên bản của hội đồng thẩm định","Quyết định chọn CT khung được Hiệu trưởng phê duyệt","Bảng ký nhận ban biên soạn, ban biên tập","Bảng ký nhận thẩm định, nghiệm thu cấp Khoa","Bảng ký nhận thẩm định, nghiệm thu cấp Trường","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"2b.2",label:"2.2 Kinh phí xây dựng chương trình môn học",docs:["Quyết định thành lập hội đồng thẩm định","Biên bản của hội đồng thẩm định","Quyết định chọn CT môn học được Hiệu trưởng phê duyệt","Bảng ký nhận ban biên soạn, ban biên tập","Bảng ký nhận thẩm định, nghiệm thu cấp Khoa","Bảng ký nhận thẩm định, nghiệm thu cấp Trường","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"2b.3",label:"2.3 Kinh phí hỗ trợ thẩm định cấp Khoa",docs:["Quyết định thành lập hội đồng thẩm định","Biên bản của hội đồng thẩm định","Bảng ký nhận chủ tịch, phản biện, ủy viên thư ký, ủy viên","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"2b.4",label:"2.4 Kinh phí đọc phản biện giấy",docs:["Quyết định thành lập hội đồng phản biện","Biên bản của hội đồng phản biện","Bảng ký nhận phản biện","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"2b.5",label:"2.5 Kinh phí hỗ trợ thẩm định cấp Trường",docs:["Quyết định thành lập hội đồng thẩm định","Biên bản của hội đồng thẩm định","Bảng ký nhận chủ tịch, phản biện, ủy viên thư ký, ủy viên","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"2b.6",label:"2.6 Kinh phí bồi dưỡng ban biên soạn, biên tập",docs:["Quyết định thành lập hội đồng","Biên bản của hội đồng","Quyết định chọn giáo trình được Hiệu trưởng phê duyệt","Bảng ký nhận ban biên soạn, ban biên tập","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"3",label:"3. Xây dựng CT khung/môn học, biên soạn & nghiệm thu giáo trình – Hệ Sau đại học",subs:[
+    {id:"3.1",label:"3.1 Kinh phí xây dựng chương trình khung",docs:["Quyết định thành lập hội đồng thẩm định","Biên bản của hội đồng thẩm định","Quyết định chọn CT khung được Hiệu trưởng phê duyệt","Bảng ký nhận ban biên soạn, ban biên tập","Bảng ký nhận thẩm định, nghiệm thu cấp Khoa","Bảng ký nhận thẩm định, nghiệm thu cấp Trường","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"3.2",label:"3.2 Kinh phí xây dựng chương trình môn học",docs:["Quyết định thành lập hội đồng thẩm định","Biên bản của hội đồng thẩm định","Quyết định chọn CT môn học được Hiệu trưởng phê duyệt","Bảng ký nhận ban biên soạn, ban biên tập","Bảng ký nhận thẩm định, nghiệm thu cấp Khoa","Bảng ký nhận thẩm định, nghiệm thu cấp Trường","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"3.3",label:"3.3 Kinh phí hỗ trợ thẩm định cấp Khoa",docs:["Quyết định thành lập hội đồng thẩm định","Biên bản của hội đồng thẩm định","Bảng ký nhận chủ tịch, phản biện, ủy viên thư ký, ủy viên","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"3.4",label:"3.4 Kinh phí đọc phản biện giấy",docs:["Quyết định thành lập hội đồng phản biện","Biên bản của hội đồng phản biện","Bảng ký nhận phản biện","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"3.5",label:"3.5 Kinh phí hỗ trợ thẩm định cấp Trường",docs:["Quyết định thành lập hội đồng thẩm định","Biên bản của hội đồng thẩm định","Bảng ký nhận chủ tịch, phản biện, ủy viên thư ký, ủy viên","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"3.6",label:"3.6 Kinh phí bồi dưỡng ban biên soạn, biên tập",docs:["Dự trù kinh phí","Quyết định thành lập hội đồng","Biên bản của hội đồng","Quyết định chọn giáo trình được Hiệu trưởng phê duyệt","Bảng ký nhận ban biên soạn, ban biên tập","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"4",label:"4. Tiền giảng hệ Sau đại học tại Tỉnh",subs:[
+    {id:"4.1",label:"4.1 Tiền giảng Sau đại học tại Tỉnh",docs:["Công lệnh","Chương trình kế hoạch đào tạo","Bảng ký nhận tiền giảng, chấm thi lâm sàng, lý thuyết","Bảng ký nhận hỗ trợ tiền giảng, chấm thi lâm sàng","Bảng ký nhận hỗ trợ tiền ăn, ở, đi lại","Bảng tổng hợp tiền giảng, chấm thi, hỗ trợ ăn ở đi lại","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"4.2",label:"4.2 Tiền coi thi Sau đại học tại Tỉnh",docs:["Dự trù kinh phí","Công lệnh","Quyết định phân công cán bộ coi thi","Bảng ký nhận tiền coi thi","Bảng ký nhận hỗ trợ tiền ăn, ở, đi lại","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"4.3",label:"4.3 Tiền đề thi Sau đại học tại Tỉnh",docs:["Dự trù kinh phí","Kế hoạch thi sau đại học","Bảng ký nhận tiền đề thi","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"5",label:"5. Tiền giảng hệ Sau đại học tại Trường",subs:[
+    {id:"5.1",label:"5.1 Tiền giảng Sau đại học tại Trường",docs:["Chương trình kế hoạch đào tạo","Bảng ký nhận tiền giảng, chấm thi lâm sàng, lý thuyết","Bảng tổng hợp tiền giảng, chấm thi lâm sàng, lý thuyết","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"5.2",label:"5.2 Tiền coi thi, đề thi, phục vụ thi Sau đại học tại Trường",docs:["Dự trù kinh phí","Kế hoạch thi sau đại học","Bảng ký nhận tiền đề thi, coi thi, phục vụ thi","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"6",label:"6. Tiền giảng hệ Đại học tại Tỉnh",subs:[
+    {id:"6.1",label:"6.1 Tiền giảng Đại học tại Tỉnh",docs:["Công lệnh","Dự trù kinh phí","Kế hoạch giảng dạy","Bảng ký nhận tiền giảng, chấm thi lâm sàng, lý thuyết","Bảng ký nhận hỗ trợ tiền ăn, ở, đi lại","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"6.2",label:"6.2 Tiền coi thi Đại học tại Tỉnh",docs:["Dự trù kinh phí","Công lệnh","Quyết định phân công cán bộ coi thi","Bảng ký nhận tiền coi thi","Bảng ký nhận hỗ trợ tiền ăn, ở, đi lại","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"6.3",label:"6.3 Tiền đề thi Đại học tại Tỉnh",docs:["Dự trù kinh phí","Kế hoạch thi đại học","Bảng ký nhận tiền đề thi","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"7",label:"7. Tiền giảng hệ Đại học tại Trường",subs:[
+    {id:"7.1",label:"7.1 Tiền giảng Đại học tại Trường",docs:["Kế hoạch giờ giảng","Bảng ký nhận tiền giảng","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"7.2",label:"7.2 Tiền coi thi, đề thi, chấm thi, phục vụ thi Đại học tại Trường",docs:["Dự trù kinh phí","Kế hoạch thi đại học","Bảng ký nhận tiền đề thi, coi thi, chấm thi, phục vụ thi","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"7.3",label:"7.3 Tiền chấm thi thường xuyên và chấm lâm sàng Đại học tại Trường",docs:["Bảng ký nhận tiền chấm thi thường xuyên và chấm lâm sàng","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"8",label:"8. Tiền mời giảng hệ Sau đại học tại Trường",subs:[
+    {id:"8.0",label:"Tiền mời giảng SĐH tại Trường",docs:["Chương trình kế hoạch đào tạo","Quyết định mời giảng","Bảng ký nhận tiền giảng","Bảng ký nhận tiền chấm thi lâm sàng, lý thuyết","Bảng ký nhận tiền hỗ trợ tiền ăn, ở, đi lại","Bảng tổng hợp tiền giảng, chấm thi lâm sàng, lý thuyết, hỗ trợ ăn ở đi lại","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"9",label:"9. Tiền mời giảng hệ Sau đại học tại Tỉnh",subs:[
+    {id:"9.0",label:"Tiền mời giảng SĐH tại Tỉnh",docs:["Chương trình kế hoạch đào tạo","Quyết định mời giảng","Bảng ký nhận tiền giảng","Bảng ký nhận tiền chấm thi lâm sàng, lý thuyết","Bảng tổng hợp tiền giảng, chấm thi lâm sàng, lý thuyết","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"10",label:"10. Tiền mời giảng hệ Đại học tại Trường",subs:[
+    {id:"10.0",label:"Tiền mời giảng ĐH tại Trường",docs:["Chương trình kế hoạch đào tạo","Quyết định mời giảng","Bảng ký nhận tiền giảng","Bảng tổng hợp tiền giảng","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"11a",label:"11. Tiền mời giảng hệ Đại học tại Tỉnh",subs:[
+    {id:"11a.0",label:"Tiền mời giảng ĐH tại Tỉnh",docs:["Chương trình kế hoạch đào tạo","Quyết định mời giảng","Bảng ký nhận tiền giảng","Bảng tổng hợp tiền giảng","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"11b",label:"11. Hội nghị",subs:[
+    {id:"11b.1",label:"11.1 Hội nghị cấp Trường",docs:["Dự trù kinh phí","Kế hoạch","Biên bản","Bảng ký nhận theo thành phần của kế hoạch","Chi khác (hóa đơn)","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"11b.2",label:"11.2 Hội nghị cấp Khoa",docs:["Dự trù kinh phí","Kế hoạch","Biên bản","Bảng ký nhận theo thành phần của kế hoạch","Chi khác (hóa đơn)","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"11b.3",label:"11.3 Hội nghị cấp đơn vị/phòng ban/trung tâm",docs:["Dự trù kinh phí","Kế hoạch","Biên bản","Bảng ký nhận theo thành phần của kế hoạch","Chi khác (hóa đơn)","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"12",label:"12. Hội thảo",subs:[
+    {id:"12.1",label:"12.1 Hội thảo cấp Trường",docs:["Dự trù kinh phí","Kế hoạch","Biên bản","File báo cáo","Thư mời hoặc mail (nếu có mời cán bộ bên ngoài báo cáo)","Bảng ký nhận theo thành phần của kế hoạch","Chi khác","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"12.2",label:"12.2 Hội thảo cấp Khoa",docs:["Dự trù kinh phí","Kế hoạch","Biên bản","File báo cáo","Thư mời hoặc mail (nếu có mời cán bộ bên ngoài báo cáo)","Bảng ký nhận theo thành phần của kế hoạch","Chi khác","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"12.3",label:"12.3 Hội thảo cấp đơn vị/phòng ban/trung tâm",docs:["Dự trù kinh phí","Kế hoạch","Biên bản","File báo cáo","Thư mời hoặc mail (nếu có mời cán bộ bên ngoài)","Bảng ký nhận theo thành phần của kế hoạch","Chi khác","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"12.4",label:"12.4 Hội thảo cấp Bộ môn",docs:["Dự trù kinh phí","Kế hoạch","Biên bản","File báo cáo","Thư mời hoặc mail (nếu có mời cán bộ bên ngoài)","Bảng ký nhận theo thành phần của kế hoạch","Chi khác","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"13",label:"13. Tập huấn",subs:[
+    {id:"13.1",label:"13.1 Tập huấn cấp Trường",docs:["Dự trù kinh phí","Kế hoạch","Biên bản","Thư mời hoặc mail (nếu có mời cán bộ bên ngoài)","Bảng ký nhận theo thành phần của kế hoạch","Chi khác","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"13.2",label:"13.2 Tập huấn cấp Khoa",docs:["Dự trù kinh phí","Kế hoạch","Biên bản","Thư mời hoặc mail (nếu có mời cán bộ bên ngoài)","Bảng ký nhận theo thành phần của kế hoạch","Chi khác","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"14",label:"14. Nghiên cứu khoa học",subs:[
+    {id:"14.1",label:"14.1 Kinh phí xây dựng đề cương (cấp Trường)",docs:["Quyết định giao đề tài","Đề cương NCKH","Dự toán kinh phí","Biên bản nghiệm thu đề cương","Bảng ký nhận","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"14.2",label:"14.2 Kinh phí nghiệm thu giữa kỳ",docs:["Quyết định thành lập hội đồng nghiệm thu","Biên bản nghiệm thu giữa kỳ","Báo cáo tiến độ","Bảng ký nhận","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"14.3",label:"14.3 Kinh phí nghiệm thu tổng kết",docs:["Quyết định thành lập hội đồng nghiệm thu","Biên bản nghiệm thu","Báo cáo tổng kết","Quyết định công nhận kết quả","Bảng ký nhận","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"15",label:"15. Tiền phụ cấp cán bộ quản lý",subs:[
+    {id:"15.0",label:"Tiền phụ cấp trách nhiệm quản lý",docs:["Quyết định bổ nhiệm","Bảng ký nhận phụ cấp trách nhiệm","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"17",label:"17. Kiểm tra, đánh giá thi cuối kỳ",subs:[
+    {id:"17.1",label:"17.1 Thi cuối kỳ lý thuyết",docs:["Dự trù kinh phí","Kế hoạch thi","Quyết định phân công cán bộ coi thi, đề thi, chấm thi","Bảng ký nhận tiền đề thi, coi thi, chấm thi","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"17.2",label:"17.2 Thi cuối kỳ lâm sàng",docs:["Dự trù kinh phí","Kế hoạch thi","Quyết định thành lập hội đồng thi lâm sàng","Bảng ký nhận tiền chấm thi lâm sàng","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"20",label:"20. Thanh toán nghiệm thu đề tài",subs:[
+    {id:"20.1",label:"20.1 Nghiệm thu đề tài cấp Cơ sở",docs:["Hợp đồng thực hiện đề tài","Biên bản nghiệm thu","Quyết định thành lập hội đồng nghiệm thu","Báo cáo tổng kết đề tài","Bảng ký nhận – Chủ nhiệm, thành viên, thư ký","Hóa đơn, chứng từ chi tiêu hợp lệ (vật tư, in ấn, hội thảo…)","Bảng thanh lý hợp đồng","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chứng từ (C12-HD)"]},
+    {id:"20.2",label:"20.2 Nghiệm thu đề tài cấp Trường/Tỉnh",docs:["Quyết định giao đề tài","Hợp đồng thực hiện","Dự toán kinh phí chi tiết","Biên bản nghiệm thu giữa kỳ (nếu có)","Biên bản nghiệm thu tổng kết","Quyết định công nhận kết quả","Bảng thanh lý hợp đồng","Hóa đơn, chứng từ hợp lệ toàn bộ","Bảng ký nhận từng đợt thanh toán","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chứng từ (C11-HD hoặc C12-HD)"]}
+  ]},
+  {id:"21",label:"21. Tốt nghiệp Đại học",subs:[
+    {id:"21.0",label:"Kỳ thi tốt nghiệp Đại học",docs:["Dự trù kinh phí","Kế hoạch tốt nghiệp","Quyết định thành lập các hội đồng tốt nghiệp","Bảng ký nhận tiền coi thi","Bảng ký nhận tiền chấm thi","Bảng ký nhận tiền đề thi","Bảng ký nhận tiền Hội đồng tốt nghiệp","Bảng ký nhận tiền Phục vụ","Chi khác","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"22",label:"22. Tốt nghiệp Sau đại học",subs:[
+    {id:"22.0",label:"Kỳ thi tốt nghiệp Sau đại học",docs:["Dự trù kinh phí","Kế hoạch tốt nghiệp","Quyết định thành lập các hội đồng tốt nghiệp","Bảng ký nhận tiền coi thi","Bảng ký nhận tiền chấm thi","Bảng ký nhận tiền đề thi","Bảng ký nhận tiền Hội đồng tốt nghiệp","Bảng ký nhận tiền Phục vụ","Chi khác","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"23",label:"23. Hoạt động Đảng, Đoàn, Hội & Công tác sinh viên",subs:[
+    {id:"23.1",label:"23.1 Hoạt động của Đảng",docs:["Dự trù","Kế hoạch","Bảng ký nhận tiền theo kế hoạch","Chi khác","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"23.2",label:"23.2 Hoạt động của Đoàn",docs:["Dự trù","Kế hoạch","Bảng ký nhận tiền theo kế hoạch","Chi khác","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"23.3",label:"23.3 Hoạt động của Hội",docs:["Dự trù","Kế hoạch","Bảng ký nhận tiền theo kế hoạch","Chi khác","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"23.4",label:"23.4 Công tác sinh viên",docs:["Dự trù","Kế hoạch","Bảng ký nhận tiền theo kế hoạch","Chi khác","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"24",label:"24. Cán bộ đi học trong nước",subs:[
+    {id:"24.1",label:"24.1 Ngắn hạn",docs:["Quyết định cử đi học","Giấy chứng nhận hoặc chứng chỉ","Vé xe, hóa đơn học phí","Hóa đơn vé máy bay hạng phổ thông, phiếu hành trình 2 lượt","Hỗ trợ ăn ở 75.000đ/ngày (dưới 1 tháng) hoặc 1.000.000đ/tháng (từ 1 tháng trở lên)","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"24.2",label:"24.2 Cao học",docs:["Quyết định cử đi học","Vé xe, hóa đơn học phí","Hóa đơn vé máy bay hạng phổ thông, phiếu hành trình 2 lượt","Hỗ trợ ăn ở 20.000.000đ/năm học (thanh toán theo từng học kỳ)","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"24.3",label:"24.3 Chuyên khoa 2",docs:["Quyết định cử đi học","Vé xe, hóa đơn học phí","Hóa đơn vé máy bay hạng phổ thông, phiếu hành trình 2 lượt","Hỗ trợ ăn ở 20.000.000đ/năm học (thanh toán theo từng học kỳ)","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"24.4",label:"24.4 Nghiên cứu sinh",docs:["Quyết định cử đi học","Vé xe, hóa đơn học phí","Hóa đơn vé máy bay hạng phổ thông, phiếu hành trình 2 lượt","Hỗ trợ ăn ở 20.000.000đ/năm học (thanh toán theo từng học kỳ)","Quyết định phân giao đề tài (đợt 1: 50tr, đợt 2 sau hoàn thành: 10tr)","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"25",label:"25. Cán bộ đi học nước ngoài",subs:[
+    {id:"25.1",label:"25.1 Cao học nước ngoài",docs:["Quyết định cử đi học","Hóa đơn vé máy bay hạng phổ thông, phiếu hành trình 2 lượt","Hỗ trợ ăn ở 96.000.000đ/năm học (thanh toán theo từng học kỳ 6 tháng)","Tiền làm visa (mỗi năm học)","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"25.2",label:"25.2 Nghiên cứu sinh nước ngoài",docs:["Quyết định cử đi học","Hóa đơn vé máy bay hạng phổ thông, phiếu hành trình 2 lượt","Hỗ trợ ăn ở 96.000.000đ/năm học (thanh toán theo từng học kỳ 6 tháng)","Quyết định phân giao đề tài (đợt 1: 50tr, đợt 2 sau hoàn thành: 10tr)","Tiền làm visa (lần đầu nhập học)","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"27",label:"27. Hoàn thành chương trình học trong/ngoài nước",subs:[
+    {id:"27.1",label:"27.1 Cao học / Thạc sĩ / Chuyên khoa 1 (hỗ trợ 6tr)",docs:["Quyết định thu nhận","Giấy xác nhận hoàn thành đúng hạn","Photo bằng cấp","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"27.2",label:"27.2 Chuyên khoa 2 (hỗ trợ 7tr)",docs:["Quyết định thu nhận","Giấy xác nhận hoàn thành đúng hạn","Photo bằng cấp","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"27.3",label:"27.3 Nghiên cứu sinh (hỗ trợ 10tr)",docs:["Quyết định thu nhận","Giấy xác nhận hoàn thành đúng hạn","Photo bằng cấp","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"28",label:"28. Hướng dẫn luận văn",subs:[
+    {id:"28.1",label:"28.1 Thạc sĩ",docs:["Dự trù","Kế hoạch","Quyết định hướng dẫn luận văn","Bảng ký nhận tiền theo quyết định","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"28.2",label:"28.2 Bác sĩ nội trú",docs:["Dự trù","Kế hoạch","Quyết định hướng dẫn luận văn","Bảng ký nhận tiền theo quyết định","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"28.3",label:"28.3 Chuyên khoa 2",docs:["Dự trù","Kế hoạch","Quyết định hướng dẫn luận văn","Bảng ký nhận tiền theo quyết định","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"29",label:"29. Chi phí nghiệp vụ chuyên môn",subs:[
+    {id:"29.1",label:"29.1 Sửa chữa nhỏ (< 5 triệu)",docs:["Dự trù","Kế hoạch","Hóa đơn, chứng từ hợp lệ","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"29.2",label:"29.2 Công cụ dụng cụ (< 5 triệu)",docs:["Dự trù","Kế hoạch","Hóa đơn, chứng từ hợp lệ","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"29.3",label:"29.3 Tiếp khách",docs:["Dự trù","Kế hoạch","Hóa đơn, chứng từ hợp lệ","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"29.4",label:"29.4 Hàng hóa, vật tư thực tập (< 5 triệu)",docs:["Dự trù","Kế hoạch","Hóa đơn, chứng từ hợp lệ","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"29.5",label:"29.5 Thuê bệnh nhân giả",docs:["Dự trù","Kế hoạch","Bảng hợp đồng, thanh lý, nghiệm thu, bảng ký nhận","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]},
+    {id:"29.6",label:"29.6 Mẫu vật thí nghiệm, thực tập",docs:["Dự trù","Kế hoạch","Bảng hợp đồng, thanh lý, nghiệm thu, bảng ký nhận","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chi tiền (C02-HD)"]}
+  ]},
+  {id:"32",label:"32. Đưa sinh viên thực tập tại Tỉnh",subs:[
+    {id:"32.0",label:"Đưa SV thực tập tại Tỉnh",docs:["Công lệnh","Kế hoạch","Bảng ký nhận công tác phí","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chứng từ (C12-HD)"]}
+  ]},
+  {id:"43",label:"43. Xuất bản giáo trình",subs:[
+    {id:"43.1",label:"43.1 Hệ Đại học",docs:["Tờ trình xuất bản","Dự trù","Hợp đồng","Thanh lý","Nghiệm thu","Hóa đơn","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chứng từ (C11-HD)"]},
+    {id:"43.2",label:"43.2 Hệ Sau đại học",docs:["Tờ trình xuất bản","Dự trù","Hợp đồng","Thanh lý","Nghiệm thu","Hóa đơn","Giấy đề nghị chi tiền (C01-HD)","Bảng kê chứng từ (C11-HD)"]}
+  ]}
+];
+
+// ── State ──────────────────────────────────────────────
+let state = {}, notes = {}, custom = {}, links = {};
+// custom[catId__subId] = [{id, label, checked}]
+// links[catId__subId]  = [{id, name, url}]
+
+function sk(catId, subId, idx){ return catId+'__'+subId+'__'+idx; }
+function dcKey(catId, subId){ return catId+'__'+subId+'__dc'; }
+function ck(catId, subId, cid){ return catId+'__'+subId+'__c__'+cid; }
+function customKey(catId, subId){ return catId+'__'+subId; }
+
+function load(){
+  try{ const s=localStorage.getItem('ctump_v3'); if(s) state=JSON.parse(s); }catch(e){}
+  try{ const n=localStorage.getItem('ctump_notes_v3'); if(n) notes=JSON.parse(n); }catch(e){}
+  try{ const c=localStorage.getItem('ctump_custom_v3'); if(c) custom=JSON.parse(c); }catch(e){}
+  try{ const l=localStorage.getItem('ctump_links_v3'); if(l) links=JSON.parse(l); }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem('ctump_v3',JSON.stringify(state)); }catch(e){}
+  try{ localStorage.setItem('ctump_notes_v3',JSON.stringify(notes)); }catch(e){}
+  try{ localStorage.setItem('ctump_custom_v3',JSON.stringify(custom)); }catch(e){}
+  try{ localStorage.setItem('ctump_links_v3',JSON.stringify(links)); }catch(e){}
+}
+
+// Count helper: docs + custom items + 1 double-check per sub
+function getCustomItems(catId, subId){ return custom[customKey(catId,subId)] || []; }
+function subTotal(catId, sub){ return sub.docs.length + 1 + getCustomItems(catId,sub.id).length; }
+function subDone(catId, sub){
+  const docsDone = sub.docs.filter((_,i)=>!!state[sk(catId,sub.id,i)]).length;
+  const dcDone = !!state[dcKey(catId,sub.id)] ? 1 : 0;
+  const customDone = getCustomItems(catId,sub.id).filter(it=>!!state[ck(catId,sub.id,it.id)]).length;
+  return docsDone + dcDone + customDone;
+}
+function catTotals(cat){
+  let t=0, d=0;
+  cat.subs.forEach(sub=>{ t+=subTotal(cat.id,sub); d+=subDone(cat.id,sub); });
+  return {t,d};
+}
+function globalTotals(){
+  let t=0, d=0;
+  DATA.forEach(cat=>{ const r=catTotals(cat); t+=r.t; d+=r.d; });
+  return {t,d};
+}
+
+// ── Toggle actions ──────────────────────────────────────
+function toggleDoc(catId, subId, idx){
+  const k=sk(catId,subId,idx);
+  state[k]=!state[k];
+  save(); refreshItem(k); updateStats();
+}
+function toggleDC(catId, subId){
+  const k=dcKey(catId,subId);
+  state[k]=!state[k];
+  save(); refreshDC(catId,subId); updateStats();
+}
+function toggleNote(k){
+  const b=document.getElementById('nb-'+k);
+  if(b) b.classList.toggle('open');
+}
+function saveNote(k,v){ notes[k]=v; save(); }
+
+function checkAllSub(catId, subId, numDocs, val){
+  for(let i=0;i<numDocs;i++) state[sk(catId,subId,i)]=val;
+  state[dcKey(catId,subId)]=val;
+  getCustomItems(catId,subId).forEach(it=>{ state[ck(catId,subId,it.id)]=val; });
+  save(); refreshSub(catId,subId,numDocs); updateStats();
+}
+
+// ── Custom items ────────────────────────────────────────
+function addCustomItem(catId, subId){
+  const inputEl = document.getElementById('ci-input-'+catId+'__'+subId);
+  const label = inputEl.value.trim();
+  if(!label) return;
+  const key = customKey(catId,subId);
+  if(!custom[key]) custom[key]=[];
+  const id = Date.now().toString(36);
+  custom[key].push({id, label});
+  inputEl.value='';
+  save();
+  // re-render just this sub's custom list
+  reRenderCustomList(catId, subId);
+  updateStats();
+}
+
+function deleteCustomItem(catId, subId, cid){
+  const key = customKey(catId,subId);
+  custom[key] = (custom[key]||[]).filter(it=>it.id!==cid);
+  delete state[ck(catId,subId,cid)];
+  save();
+  reRenderCustomList(catId, subId);
+  updateStats();
+}
+
+function toggleCustomItem(catId, subId, cid){
+  const k = ck(catId,subId,cid);
+  state[k]=!state[k];
+  save();
+  const el=document.querySelector(`.doc-item[data-ckey="${k}"]`);
+  if(el){
+    el.classList.toggle('checked',!!state[k]);
+    el.querySelector('.checkmark').textContent=state[k]?'✓':'';
+  }
+  updateSubStat(catId,subId);
+  updateCatStat(catId);
+  updateStats();
+}
+
+function reRenderCustomList(catId, subId){
+  const container = document.getElementById('custom-list-'+catId+'__'+subId);
+  if(!container) return;
+  container.innerHTML = renderCustomItems(catId, subId);
+  // fix sub stat
+  const cat=DATA.find(c=>c.id===catId);
+  if(cat){ const sub=cat.subs.find(s=>s.id===subId); if(sub){ updateSubStat(catId,subId); } }
+  updateCatStat(catId);
+}
+
+function renderCustomItems(catId, subId){
+  return getCustomItems(catId,subId).map(it=>{
+    const k=ck(catId,subId,it.id);
+    const checked=!!state[k];
+    return `<div class="doc-item custom${checked?' checked':''}" data-ckey="${k}" onclick="toggleCustomItem('${catId}','${subId}','${it.id}')">
+      <div class="checkbox"><span class="checkmark">${checked?'✓':''}</span></div>
+      <span class="doc-label">${it.label}</span>
+      <span class="doc-tag" style="background:#eaf2fb;color:#1a5276;border-color:#a9cce3;">Tự thêm</span>
+      <button class="btn-del" onclick="event.stopPropagation();deleteCustomItem('${catId}','${subId}','${it.id}')" title="Xoá">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ── File links ──────────────────────────────────────────
+function linksKey(catId, subId){ return catId+'__'+subId+'__links'; }
+function getLinks(catId, subId){ return links[linksKey(catId,subId)] || []; }
+
+function toggleLinkPanel(compKey){
+  const body=document.getElementById('lp-body-'+compKey);
+  const chev=document.getElementById('lp-chev-'+compKey);
+  if(!body) return;
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+function addLink(catId, subId){
+  const compKey=catId+'__'+subId;
+  const nameEl=document.getElementById('ln-name-'+compKey);
+  const urlEl=document.getElementById('ln-url-'+compKey);
+  const name=nameEl.value.trim();
+  let url=urlEl.value.trim();
+  if(!name || !url) return;
+  if(!/^https?:\/\//i.test(url)) url='https://'+url;
+  const lk=linksKey(catId,subId);
+  if(!links[lk]) links[lk]=[];
+  links[lk].push({id:Date.now().toString(36), name, url});
+  nameEl.value=''; urlEl.value='';
+  save();
+  reRenderLinkList(catId,subId);
+}
+
+function deleteLink(catId, subId, lid){
+  const lk=linksKey(catId,subId);
+  links[lk]=(links[lk]||[]).filter(l=>l.id!==lid);
+  save();
+  reRenderLinkList(catId,subId);
+}
+
+function reRenderLinkList(catId, subId){
+  const compKey=catId+'__'+subId;
+  const el=document.getElementById('ll-'+compKey);
+  if(el) el.innerHTML=renderLinkItems(catId,subId);
+  // update badge count
+  const badge=document.getElementById('lp-count-'+compKey);
+  const cnt=getLinks(catId,subId).length;
+  if(badge) badge.textContent=cnt>0?` (${cnt})`:'';
+}
+
+function renderLinkItems(catId, subId){
+  const list=getLinks(catId,subId);
+  if(!list.length) return '<div style="font-size:.78rem;color:var(--sub);padding:2px 0 6px;">Chưa có tài liệu mẫu nào.</div>';
+  return list.map(l=>`
+    <div class="link-item">
+      <span class="link-item-name" title="${l.url}">📄 ${l.name}</span>
+      <a class="btn-open" href="${l.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Mở ↗</a>
+      <button class="btn-del" onclick="deleteLink('${catId}','${subId}','${l.id}')" title="Xoá">✕</button>
+    </div>`).join('');
+}
+
+function renderLinkPanel(catId, subId){
+  const compKey=catId+'__'+subId;
+  const cnt=getLinks(catId,subId).length;
+  return `<div class="link-panel">
+    <div class="link-panel-header" onclick="toggleLinkPanel('${compKey}')">
+      📎 Tài liệu mẫu<span id="lp-count-${compKey}">${cnt>0?' ('+cnt+')':''}</span>
+      <span class="link-chevron" id="lp-chev-${compKey}">▶</span>
+    </div>
+    <div class="link-panel-body" id="lp-body-${compKey}">
+      <div class="link-list" id="ll-${compKey}">${renderLinkItems(catId,subId)}</div>
+      <div class="link-add-row">
+        <input id="ln-name-${compKey}" type="text" placeholder="Tên tài liệu (vd: Mẫu C01-HD)"
+          onkeydown="if(event.key==='Enter')document.getElementById('ln-url-${compKey}').focus()"/>
+        <input id="ln-url-${compKey}" type="url" placeholder="Link Google Drive / OneDrive..."
+          onkeydown="if(event.key==='Enter')addLink('${catId}','${subId}')"/>
+        <button class="btn-link-add" onclick="addLink('${catId}','${subId}')">+ Thêm link</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Refresh helpers (avoid full re-render on each toggle) ──
+function refreshItem(k){
+  const el=document.querySelector('.doc-item[data-key="'+k+'"]');
+  if(!el) return;
+  const checked=!!state[k];
+  el.classList.toggle('checked',checked);
+  el.querySelector('.checkmark').textContent=checked?'✓':'';
+}
+function refreshDC(catId, subId){
+  const k=dcKey(catId,subId);
+  const el=document.querySelector('.double-check[data-key="'+k+'"]');
+  if(!el) return;
+  const checked=!!state[k];
+  el.classList.toggle('checked',checked);
+  el.querySelector('.checkmark').textContent=checked?'✓':'';
+  updateSubStat(catId,subId);
+  updateCatStat(catId);
+}
+function refreshSub(catId, subId, numDocs){
+  for(let i=0;i<numDocs;i++) refreshItem(sk(catId,subId,i));
+  refreshDC(catId,subId);
+}
+
+function updateSubStat(catId, subId){
+  const cat=DATA.find(c=>c.id===catId);
+  if(!cat) return;
+  const sub=cat.subs.find(s=>s.id===subId);
+  if(!sub) return;
+  const d=subDone(catId,sub), t=subTotal(catId,sub);
+  const sp=document.getElementById('sp-'+subId);
+  const pf=document.getElementById('pf-'+subId);
+  if(sp) sp.textContent=d+'/'+t;
+  if(pf) pf.style.width=(t>0?d/t*100:0)+'%';
+}
+function updateCatStat(catId){
+  const cat=DATA.find(c=>c.id===catId);
+  if(!cat) return;
+  const {t,d}=catTotals(cat);
+  const cs=document.getElementById('cs-'+catId);
+  const cpf=document.getElementById('cpf-'+catId);
+  if(cs){ cs.textContent=d+'/'+t+' giấy tờ'; cs.className='cat-stat'+(d===t&&t>0?' done':''); }
+  if(cpf) cpf.style.width=(t>0?d/t*100:0)+'%';
+}
+function updateStats(){
+  const {t,d}=globalTotals();
+  const pct=t>0?Math.round(d/t*100):0;
+  document.getElementById('global-bar').style.width=pct+'%';
+  DATA.forEach(cat=>{ updateCatStat(cat.id); cat.subs.forEach(sub=>updateSubStat(cat.id,sub.id)); });
+}
+
+// ── Render ──────────────────────────────────────────────
+function renderSub(catId, sub){
+  const t=subTotal(catId,sub), d=subDone(catId,sub);
+  const snHtml=sub.staticNote?`<div class="static-note">${sub.staticNote}</div>`:'';
+  const compKey=catId+'__'+sub.id;
+  const docsHtml=sub.docs.map((doc,i)=>{
+    const k=sk(catId,sub.id,i);
+    const checked=!!state[k];
+    const isC01=doc.includes('C01');
+    const isCxx=doc.includes('C02')||doc.includes('C11')||doc.includes('C12');
+    const tag=isC01?'<span class="doc-tag">Mẫu C01</span>':isCxx?'<span class="doc-tag">Mẫu chứng từ</span>':'';
+    return `<div class="doc-item${checked?' checked':''}" data-key="${k}" onclick="toggleDoc('${catId}','${sub.id}',${i})">
+      <div class="checkbox"><span class="checkmark">${checked?'✓':''}</span></div>
+      <span class="doc-label">${doc}</span>${tag}
+      <button class="note-btn" onclick="event.stopPropagation();toggleNote('${k}')">📝</button>
+    </div>
+    <div class="note-box" id="nb-${k}">
+      <textarea placeholder="Ghi chú (số văn bản, ngày, người ký...)" oninput="saveNote('${k}',this.value)">${notes[k]||''}</textarea>
+    </div>`;
+  }).join('');
+
+  const dck=dcKey(catId,sub.id);
+  const dcChecked=!!state[dck];
+  const dcHtml=`<div class="double-check${dcChecked?' checked':''}" data-key="${dck}" onclick="toggleDC('${catId}','${sub.id}')">
+    <span class="dc-icon">🔢</span>
+    <div class="checkbox"><span class="checkmark">${dcChecked?'✓':''}</span></div>
+    <span class="doc-label" style="font-style:italic;color:#7d6608;">Kiểm tra: Số tiền khớp giữa các bảng kê (C01 · C02/C12 · bảng ký nhận)</span>
+  </div>`;
+
+  const customListHtml=`<div id="custom-list-${compKey}">${renderCustomItems(catId,sub.id)}</div>`;
+
+  const addRowHtml=`<div class="add-item-row">
+    <span style="font-size:.8rem;color:var(--sub);white-space:nowrap;">➕</span>
+    <input id="ci-input-${compKey}" type="text" placeholder="Thêm giấy tờ..."
+      onkeydown="if(event.key==='Enter')addCustomItem('${catId}','${sub.id}')"/>
+    <button class="btn-add" onclick="addCustomItem('${catId}','${sub.id}')">Thêm</button>
+  </div>`;
+
+  const linkPanelHtml=renderLinkPanel(catId,sub.id);
+
+  return `<div class="sub-group">
+    <div class="sub-header">
+      <span class="sub-title-text">${sub.label}</span>
+      <span class="sub-stat" id="sp-${sub.id}">${d}/${t}</span>
+      <div class="progress-mini sub-prog"><div class="progress-fill" id="pf-${sub.id}" style="width:${t>0?d/t*100:0}%"></div></div>
+    </div>
+    ${snHtml}
+    <div class="sub-actions">
+      <button class="btn-sm all-check" onclick="checkAllSub('${catId}','${sub.id}',${sub.docs.length},true)">✓ Tick tất cả</button>
+      <button class="btn-sm all-uncheck" onclick="checkAllSub('${catId}','${sub.id}',${sub.docs.length},false)">✗ Bỏ tất cả</button>
+    </div>
+    ${docsHtml}
+    ${customListHtml}
+    ${dcHtml}
+    ${addRowHtml}
+    ${linkPanelHtml}
+  </div>`;
+}
+
+function renderAll(){
+  const app=document.getElementById('app');
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  const fStatus=document.getElementById('filterStatus').value;
+  app.innerHTML='';
+  let visCount=0;
+
+  DATA.forEach(cat=>{
+    const filteredSubs=cat.subs.filter(sub=>{
+      const matchQ=!q||cat.label.toLowerCase().includes(q)||sub.label.toLowerCase().includes(q)||sub.docs.some(doc=>doc.toLowerCase().includes(q));
+      if(!matchQ) return false;
+      if(fStatus!=='all'){
+        const d=subDone(cat.id,sub), t=subTotal(cat.id,sub);
+        if(fStatus==='complete'&&d<t) return false;
+        if(fStatus==='incomplete'&&d===t) return false;
+        if(fStatus==='partial'&&(d===0||d===t)) return false;
+      }
+      return true;
+    });
+    if(!filteredSubs.length) return;
+    visCount++;
+
+    const {t,d}=catTotals(cat);
+    const isOpen=!!q;
+    const catDiv=document.createElement('div');
+    catDiv.className='cat-card'; catDiv.id='cat-'+cat.id;
+    catDiv.innerHTML=`
+      <div class="cat-header${isOpen?' open':''}" onclick="toggleCat('${cat.id}')">
+        <span class="cat-num">${cat.id.replace(/[ab]/g,'')}</span>
+        <span class="cat-title">${cat.label}</span>
+        <div class="progress-mini"><div class="progress-fill" id="cpf-${cat.id}" style="width:${t>0?d/t*100:0}%"></div></div>
+        <span class="cat-stat${d===t&&t>0?' done':''}" id="cs-${cat.id}">${d}/${t} giấy tờ</span>
+        <span class="chevron${isOpen?' open':''}">▶</span>
+      </div>
+      <div class="cat-body${isOpen?' open':''}" id="body-${cat.id}">
+        ${filteredSubs.map(sub=>renderSub(cat.id,sub)).join('')}
+      </div>`;
+    app.appendChild(catDiv);
+  });
+
+  document.getElementById('emptyMsg').style.display=visCount===0?'block':'none';
+  updateStats();
+}
+
+function toggleCat(id){
+  const body=document.getElementById('body-'+id);
+  const header=body.previousElementSibling;
+  const ch=header.querySelector('.chevron');
+  body.classList.toggle('open');
+  header.classList.toggle('open');
+  ch.classList.toggle('open');
+}
+function expandAll(){
+  document.querySelectorAll('.cat-body').forEach(el=>el.classList.add('open'));
+  document.querySelectorAll('.cat-header').forEach(el=>el.classList.add('open'));
+  document.querySelectorAll('.chevron').forEach(el=>el.classList.add('open'));
+}
+function collapseAll(){
+  document.querySelectorAll('.cat-body').forEach(el=>el.classList.remove('open'));
+  document.querySelectorAll('.cat-header').forEach(el=>el.classList.remove('open'));
+  document.querySelectorAll('.chevron').forEach(el=>el.classList.remove('open'));
+}
+function filterContent(){ renderAll(); }
+function resetAll(){
+  if(!confirm('Reset toàn bộ checklist? Không thể hoàn tác.')) return;
+  state={}; notes={}; custom={}; links={}; save(); renderAll();
+}
+
+load(); renderAll();
+</script>
+</body>
+</html>
