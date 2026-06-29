@@ -141,6 +141,8 @@ select{padding:7px 8px;border:1px solid var(--border);border-radius:6px;font-siz
 .cat-fav,.cat-print-btn{background:none;border:none;cursor:pointer;font-size:.95rem;flex-shrink:0;padding:2px 4px;line-height:1;opacity:.5;border-radius:4px;}
 .cat-fav:hover,.cat-print-btn:hover{opacity:1;background:rgba(0,0,0,.06);}
 .cat-fav.on{opacity:1;}
+.sub-print-btn{background:none;border:1px solid var(--border);cursor:pointer;font-size:.78rem;flex-shrink:0;padding:2px 7px;line-height:1.3;opacity:.7;border-radius:5px;color:var(--primary);white-space:nowrap;}
+.sub-print-btn:hover{opacity:1;background:var(--tag-bg);border-color:#a9cce3;}
 .flash-hl{animation:flashHl 1.6s ease;}
 @keyframes flashHl{0%{box-shadow:0 0 0 3px var(--yellow);}100%{box-shadow:0 0 0 0 rgba(243,156,18,0);}}
 
@@ -148,7 +150,7 @@ select{padding:7px 8px;border:1px solid var(--border);border-radius:6px;font-siz
 .print-title{display:none;}
 
 @media print{
-  .controls,.quick-access,.summary-strip,.note-btn,.sub-actions,select,.btn,.add-item-row,.link-add-row,.cat-fav,.cat-print-btn,.note-box,.chevron{display:none!important;}
+  .controls,.quick-access,.summary-strip,.note-btn,.sub-actions,select,.btn,.add-item-row,.link-add-row,.cat-fav,.cat-print-btn,.sub-print-btn,.note-box,.chevron{display:none!important;}
   .cat-body{display:block!important;}
   .cat-card{box-shadow:none;break-inside:avoid;}
   .print-title{display:block!important;text-align:center;margin-bottom:12px;color:#000;}
@@ -159,6 +161,10 @@ select{padding:7px 8px;border:1px solid var(--border);border-radius:6px;font-siz
   body.printing-one .cat-card{display:none!important;}
   body.printing-one .cat-card.print-target{display:block!important;}
   body.printing-one #emptyMsg{display:none!important;}
+  /* In riêng 1 mục nhỏ */
+  body.printing-sub .cat-header{display:none!important;}
+  body.printing-sub .print-target .sub-group{display:none!important;}
+  body.printing-sub .print-target .sub-group.print-target-sub{display:block!important;}
 }
 </style>
 </head>
@@ -635,11 +641,12 @@ function renderSub(catId, sub){
 
   const linkPanelHtml=renderLinkPanel(catId,sub.id);
 
-  return `<div class="sub-group">
+  return `<div class="sub-group" id="subgrp-${compKey}">
     <div class="sub-header">
       <span class="sub-title-text">${sub.label}</span>
       <span class="sub-stat" id="sp-${sub.id}">${d}/${t}</span>
       <div class="progress-mini sub-prog"><div class="progress-fill" id="pf-${sub.id}" style="width:${t>0?d/t*100:0}%"></div></div>
+      <button class="sub-print-btn" title="In riêng mục này" onclick="printSub('${catId}','${sub.id}')">🖨️ In</button>
     </div>
     ${snHtml}
     <div class="sub-actions">
@@ -683,11 +690,10 @@ function renderAll(){
     catDiv.innerHTML=`
       <div class="cat-header${isOpen?' open':''}" onclick="toggleCat('${cat.id}')">
         <span class="cat-num">${cat.id.replace(/[ab]/g,'')}</span>
-        <span class="cat-title">${cat.label}</span>
+        <span class="cat-title">${shortLabel(cat)}</span>
         <div class="progress-mini"><div class="progress-fill" id="cpf-${cat.id}" style="width:${t>0?d/t*100:0}%"></div></div>
         <span class="cat-stat${d===t&&t>0?' done':''}" id="cs-${cat.id}">${d}/${t} giấy tờ</span>
         <button class="cat-fav${fav[cat.id]?' on':''}" id="fav-${cat.id}" title="Ghim vào truy cập nhanh" onclick="event.stopPropagation();toggleFav('${cat.id}')">${fav[cat.id]?'⭐':'☆'}</button>
-        <button class="cat-print-btn" title="In riêng danh mục này" onclick="event.stopPropagation();printCat('${cat.id}')">🖨️</button>
         <span class="chevron${isOpen?' open':''}">▶</span>
       </div>
       <div class="cat-body${isOpen?' open':''}" id="body-${cat.id}">
@@ -755,25 +761,29 @@ function jumpToCat(catId){
   card.classList.remove('flash-hl'); void card.offsetWidth; card.classList.add('flash-hl');
 }
 
-// ── In riêng một danh mục ───────────────────────────────
-function printCat(catId){
-  const card=document.getElementById('cat-'+catId);
-  if(!card) return;
+// ── In riêng một mục nhỏ (vd: 1.1) ──────────────────────
+function printSub(catId, subId){
   const cat=DATA.find(c=>c.id===catId);
+  const sub=cat&&cat.subs.find(s=>s.id===subId);
+  const card=document.getElementById('cat-'+catId);
   const body=document.getElementById('body-'+catId);
+  const grp=document.getElementById('subgrp-'+catId+'__'+subId);
+  if(!cat||!sub||!card||!body||!grp) return;
   const wasOpen=body.classList.contains('open');
   body.classList.add('open');
-  // Tiêu đề trang in
-  let pt=card.querySelector('.print-title');
-  if(!pt){ pt=document.createElement('div'); pt.className='print-title'; card.insertBefore(pt, card.firstChild); }
-  pt.innerHTML=`<h2>📋 Checklist Hồ Sơ Thanh Toán – CTUMP</h2><p>${cat.label}</p><p>Ngày in: ${new Date().toLocaleDateString('vi-VN')}</p>`;
-  document.body.classList.add('printing-one');
+  // Tiêu đề trang in (đặt trong mục nhỏ)
+  let pt=grp.querySelector('.print-title');
+  if(!pt){ pt=document.createElement('div'); pt.className='print-title'; grp.insertBefore(pt, grp.firstChild); }
+  pt.innerHTML=`<h2>📋 Checklist Hồ Sơ Thanh Toán – CTUMP</h2><p>${cat.label} › ${sub.label}</p><p>Ngày in: ${new Date().toLocaleDateString('vi-VN')}</p>`;
+  document.body.classList.add('printing-one','printing-sub');
   card.classList.add('print-target');
+  grp.classList.add('print-target-sub');
   let cleaned=false;
   const cleanup=()=>{
     if(cleaned) return; cleaned=true;
-    document.body.classList.remove('printing-one');
+    document.body.classList.remove('printing-one','printing-sub');
     card.classList.remove('print-target');
+    grp.classList.remove('print-target-sub');
     if(!wasOpen) body.classList.remove('open');
     window.removeEventListener('afterprint',cleanup);
   };
