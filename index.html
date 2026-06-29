@@ -130,9 +130,35 @@ select{padding:7px 8px;border:1px solid var(--border);border-radius:6px;font-siz
 /* EMPTY */
 .empty{text-align:center;color:var(--sub);padding:44px 20px;font-size:.93rem;}
 
+/* QUICK ACCESS */
+.quick-access{background:#fff;border-bottom:1px solid var(--border);padding:8px 20px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+.qa-label{font-size:.74rem;font-weight:700;color:var(--sub);white-space:nowrap;display:flex;align-items:center;gap:4px;}
+.qa-chip{display:inline-flex;align-items:center;gap:5px;background:var(--tag-bg);border:1px solid #a9cce3;color:var(--primary);font-size:.78rem;font-weight:600;padding:4px 9px;border-radius:14px;cursor:pointer;max-width:240px;}
+.qa-chip:hover{background:#d6eaf8;}
+.qa-chip .qa-num{background:var(--primary);color:#fff;border-radius:4px;font-size:.66rem;padding:1px 5px;flex-shrink:0;}
+.qa-chip .qa-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.qa-empty{font-size:.76rem;color:var(--sub);font-style:italic;}
+.cat-fav,.cat-print-btn{background:none;border:none;cursor:pointer;font-size:.95rem;flex-shrink:0;padding:2px 4px;line-height:1;opacity:.5;border-radius:4px;}
+.cat-fav:hover,.cat-print-btn:hover{opacity:1;background:rgba(0,0,0,.06);}
+.cat-fav.on{opacity:1;}
+.flash-hl{animation:flashHl 1.6s ease;}
+@keyframes flashHl{0%{box-shadow:0 0 0 3px var(--yellow);}100%{box-shadow:0 0 0 0 rgba(243,156,18,0);}}
+
+/* PRINT TITLE (only visible when printing) */
+.print-title{display:none;}
+
 @media print{
-  .controls,.summary-strip,.note-btn,.sub-actions,select,.btn{display:none!important;}
+  .controls,.quick-access,.summary-strip,.note-btn,.sub-actions,select,.btn,.add-item-row,.link-add-row,.cat-fav,.cat-print-btn,.note-box,.chevron{display:none!important;}
   .cat-body{display:block!important;}
+  .cat-card{box-shadow:none;break-inside:avoid;}
+  .print-title{display:block!important;text-align:center;margin-bottom:12px;color:#000;}
+  .print-title h2{font-size:1.15rem;margin-bottom:2px;}
+  .print-title p{font-size:.9rem;color:#333;}
+  /* In riêng 1 danh mục */
+  body.printing-one .header{display:none!important;}
+  body.printing-one .cat-card{display:none!important;}
+  body.printing-one .cat-card.print-target{display:block!important;}
+  body.printing-one #emptyMsg{display:none!important;}
 }
 </style>
 </head>
@@ -162,6 +188,8 @@ select{padding:7px 8px;border:1px solid var(--border);border-radius:6px;font-siz
   <button class="btn btn-print" onclick="window.print()">🖨️ In</button>
   <button class="btn btn-danger" onclick="resetAll()">⟳ Reset</button>
 </div>
+
+<div class="quick-access" id="quickAccess"></div>
 
 <div class="main">
   <div id="app"></div>
@@ -310,7 +338,7 @@ const DATA = [
 ];
 
 // ── State ──────────────────────────────────────────────
-let state = {}, notes = {}, custom = {}, links = {};
+let state = {}, notes = {}, custom = {}, links = {}, fav = {};
 // custom[catId__subId] = [{id, label, checked}]
 // links[catId__subId]  = [{id, name, url}]
 
@@ -324,12 +352,14 @@ function load(){
   try{ const n=localStorage.getItem('ctump_notes_v3'); if(n) notes=JSON.parse(n); }catch(e){}
   try{ const c=localStorage.getItem('ctump_custom_v3'); if(c) custom=JSON.parse(c); }catch(e){}
   try{ const l=localStorage.getItem('ctump_links_v3'); if(l) links=JSON.parse(l); }catch(e){}
+  try{ const f=localStorage.getItem('ctump_fav_v3'); if(f) fav=JSON.parse(f); }catch(e){}
 }
 function save(){
   try{ localStorage.setItem('ctump_v3',JSON.stringify(state)); }catch(e){}
   try{ localStorage.setItem('ctump_notes_v3',JSON.stringify(notes)); }catch(e){}
   try{ localStorage.setItem('ctump_custom_v3',JSON.stringify(custom)); }catch(e){}
   try{ localStorage.setItem('ctump_links_v3',JSON.stringify(links)); }catch(e){}
+  try{ localStorage.setItem('ctump_fav_v3',JSON.stringify(fav)); }catch(e){}
 }
 
 // Count helper: docs + custom items + 1 double-check per sub
@@ -656,6 +686,8 @@ function renderAll(){
         <span class="cat-title">${cat.label}</span>
         <div class="progress-mini"><div class="progress-fill" id="cpf-${cat.id}" style="width:${t>0?d/t*100:0}%"></div></div>
         <span class="cat-stat${d===t&&t>0?' done':''}" id="cs-${cat.id}">${d}/${t} giấy tờ</span>
+        <button class="cat-fav${fav[cat.id]?' on':''}" id="fav-${cat.id}" title="Ghim vào truy cập nhanh" onclick="event.stopPropagation();toggleFav('${cat.id}')">${fav[cat.id]?'⭐':'☆'}</button>
+        <button class="cat-print-btn" title="In riêng danh mục này" onclick="event.stopPropagation();printCat('${cat.id}')">🖨️</button>
         <span class="chevron${isOpen?' open':''}">▶</span>
       </div>
       <div class="cat-body${isOpen?' open':''}" id="body-${cat.id}">
@@ -687,12 +719,75 @@ function collapseAll(){
   document.querySelectorAll('.chevron').forEach(el=>el.classList.remove('open'));
 }
 function filterContent(){ renderAll(); }
+
+// ── Quick access (favorites) ────────────────────────────
+function shortLabel(cat){ return cat.label.replace(/^\d+\.\s*/,''); }
+function renderQuickAccess(){
+  const bar=document.getElementById('quickAccess');
+  if(!bar) return;
+  const favCats=DATA.filter(c=>fav[c.id]);
+  let html='<span class="qa-label">⭐ Truy cập nhanh:</span>';
+  if(!favCats.length){
+    html+='<span class="qa-empty">Bấm ☆ ở danh mục bất kỳ để ghim vào đây.</span>';
+  }else{
+    html+=favCats.map(c=>`<span class="qa-chip" onclick="jumpToCat('${c.id}')" title="${c.label}"><span class="qa-num">${c.id.replace(/[ab]/g,'')}</span><span class="qa-text">${shortLabel(c)}</span></span>`).join('');
+  }
+  bar.innerHTML=html;
+}
+function toggleFav(catId){
+  if(fav[catId]) delete fav[catId]; else fav[catId]=true;
+  save();
+  renderQuickAccess();
+  const b=document.getElementById('fav-'+catId);
+  if(b){ b.classList.toggle('on',!!fav[catId]); b.textContent=fav[catId]?'⭐':'☆'; }
+}
+function jumpToCat(catId){
+  // Bỏ lọc/tìm kiếm để chắc chắn danh mục được hiển thị
+  const si=document.getElementById('searchInput'), fs=document.getElementById('filterStatus');
+  if(si.value || fs.value!=='all'){ si.value=''; fs.value='all'; renderAll(); }
+  const card=document.getElementById('cat-'+catId);
+  if(!card) return;
+  const body=document.getElementById('body-'+catId);
+  const header=card.querySelector('.cat-header');
+  const ch=header.querySelector('.chevron');
+  body.classList.add('open'); header.classList.add('open'); ch.classList.add('open');
+  card.scrollIntoView({behavior:'smooth',block:'start'});
+  card.classList.remove('flash-hl'); void card.offsetWidth; card.classList.add('flash-hl');
+}
+
+// ── In riêng một danh mục ───────────────────────────────
+function printCat(catId){
+  const card=document.getElementById('cat-'+catId);
+  if(!card) return;
+  const cat=DATA.find(c=>c.id===catId);
+  const body=document.getElementById('body-'+catId);
+  const wasOpen=body.classList.contains('open');
+  body.classList.add('open');
+  // Tiêu đề trang in
+  let pt=card.querySelector('.print-title');
+  if(!pt){ pt=document.createElement('div'); pt.className='print-title'; card.insertBefore(pt, card.firstChild); }
+  pt.innerHTML=`<h2>📋 Checklist Hồ Sơ Thanh Toán – CTUMP</h2><p>${cat.label}</p><p>Ngày in: ${new Date().toLocaleDateString('vi-VN')}</p>`;
+  document.body.classList.add('printing-one');
+  card.classList.add('print-target');
+  let cleaned=false;
+  const cleanup=()=>{
+    if(cleaned) return; cleaned=true;
+    document.body.classList.remove('printing-one');
+    card.classList.remove('print-target');
+    if(!wasOpen) body.classList.remove('open');
+    window.removeEventListener('afterprint',cleanup);
+  };
+  window.addEventListener('afterprint',cleanup);
+  setTimeout(cleanup,2000);
+  window.print();
+}
+
 function resetAll(){
   if(!confirm('Reset toàn bộ checklist? Không thể hoàn tác.')) return;
   state={}; notes={}; custom={}; links={}; save(); renderAll();
 }
 
-load(); renderAll();
+load(); renderAll(); renderQuickAccess();
 </script>
 </body>
 </html>
